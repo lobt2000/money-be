@@ -1,33 +1,53 @@
-# 🚀 Welcome to your new awesome project!
+# Money API
 
-This project has been created using **webpack-cli**, you can now run
+Backend of the Money e-wallet: accounts, wallets, payments between users, history and live chat.
+Fastify 5, TypeScript and PostgreSQL. The web client is [money-fe](https://github.com/lobt2000/money-fe).
 
-## Requirements to launch the project
+## Run it
 
-    1. Node.js: Install Node.js (v12+ is recommended for Fastify).
-    2. Package Manager: Use either npm or yarn to manage dependencies.
-    3. PostgreSQL: Ensure PostgreSQL is installed and running. You can install it locally or use a cloud-hosted service like AWS RDS, Heroku Postgres, or others.
+Needs Node.js 22.12 or newer.
 
-## Commands to run the project:
+| Command                             | What it does                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev:local`                 | Starts the API with a throwaway PostgreSQL and demo users. Nothing else to install |
+| `npm run dev`                       | Starts the API with the database from `.env` and restarts on changes               |
+| `npm run seed`                      | Adds the demo users to that database (refused in production)                       |
+| `docker compose up --build`         | API and PostgreSQL in containers                                                   |
+| `npm run build && npm start`        | Production build                                                                   |
+| `npm test`                          | All tests, against a throwaway PostgreSQL                                          |
+| `npm run lint`, `npm run typecheck` | Static checks                                                                      |
 
-    For build project : npm run build
+Copy `.env.example` to `.env` for your settings. Demo users and their password are in `scripts/seed-data.ts`.
 
-    For only run : Run `npm run start` for a dev server. Navigate to `http://[::1]:3000`.
+## Database
 
-## Description of the project
+Migrations in `src/db/migrations` run at startup, once each, and never drop data. To change the schema, add a
+new numbered `.sql` file; do not edit one that has already been released.
 
-The Money Platform is a comprehensive financial management system designed to provide users with a seamless and secure way to handle their digital transactions. Here’s an overview of its key features:
+## Rules worth knowing
 
-    User Registration and E-Wallet Management:
+- A payment starts as `Pending`. Money moves when the reciever accepts it; the sender can take back only their
+  latest payment, and only while the reciever still has the money.
+- Amounts and wallets of a status update always come from the stored transaction.
+- Deposits and withdrawals are simulated: no card provider is connected, and only the last four digits are stored.
+- A password change ends all sessions.
+- Live chat keeps its connections in memory, so run a single instance.
 
-        User Accounts: Each user can register on the platform to create a personal account.
-        E-Wallets: Upon registration, users are assigned their own e-wallet, which serves as a digital repository for their funds.
+## API
 
-    Financial Transactions:
+All paths start with `/api/v1`. Everything except `/auth` needs `Authorization: Bearer <accessToken>`.
 
-        Peer-to-Peer Payments: Users can transfer money to other users using their e-wallet numbers, facilitating easy and direct financial transactions.
-        Deposits and Withdrawals: The platform supports depositing money into and withdrawing funds from users' e-wallets to and from their credit cards, ensuring flexible management of funds.
+| Method and path                                                                | Purpose                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `POST /auth/register`, `/auth/login`, `/auth/verifyUser`                       | Account and session                               |
+| `POST /auth/resendVerification`, `/auth/forgetPassword`, `/auth/resetPassword` | Emails and password reset                         |
+| `DELETE /auth/delete`                                                          | Delete the current account                        |
+| `GET /user`, `GET /user/forChat`                                               | Profile with balance; people to start a chat with |
+| `GET /wallet`, `PUT /wallet/deposit`, `PUT /wallet/withdrawal`                 | Wallet                                            |
+| `PUT /transaction/transact`, `PUT /transaction/statusUpdate`                   | Request a payment; accept, decline or revert it   |
+| `GET /history?page&limit`, `GET /history/search?id`                            | Own history                                       |
+| `GET /chat`, `POST /chat/create`, `DELETE /chat/:id`                           | Chats                                             |
+| `GET /chat/message/:id?page&limit`, `POST /chat/message/add`                   | Messages                                          |
 
-    Communication:
-
-        In-App Chat: Users can engage in real-time conversations within the platform, allowing them to discuss their financial operations and transactions securely with other wallet owners.
+`GET /ws` opens the live chat. Send `{"meta":"join","token":"<accessToken>"}` first.
+`GET /health` checks the database connection.
