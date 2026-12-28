@@ -1,7 +1,8 @@
-# Money API
+# Money: server
 
-Backend of the Money e-wallet: accounts, wallets, payments between users, history and live chat.
-Fastify 5, TypeScript and PostgreSQL. The web client is [money-fe](https://github.com/lobt2000/money-fe).
+API for Money, an e-wallet web app where users register, pay each other by wallet number and chat about their payments.
+
+**Stack:** Fastify 5, TypeScript, PostgreSQL, WebSocket. Client: [money-fe](https://github.com/lobt2000/money-fe)
 
 ## Run it
 
