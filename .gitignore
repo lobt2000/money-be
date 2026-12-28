@@ -13,3 +13,8 @@
 #js files
 /src/*.js
 *.js
+
+# secrets
+.env
+.env.*
+!.env.example
