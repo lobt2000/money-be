@@ -1,6 +1,10 @@
-# 🚀 Welcome to your new awesome project!
+# Money: server
 
-This project has been created using **webpack-cli**, you can now run
+API for Money, an e-wallet web app where users register, pay each other by wallet number and chat about their payments.
+
+**Stack:** Fastify, TypeScript, PostgreSQL, WebSocket. Client: [money-fe](https://github.com/lobt2000/money-fe)
+
+Copy `.env.example` to `.env` and fill in your values before the first run.
 
 ## Requirements to launch the project
 
